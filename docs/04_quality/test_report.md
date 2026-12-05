@@ -18,8 +18,8 @@
 
 ## Legutolsó futás eredménye
 
-- Dátum: 2026. 10. 16. 20:57
-- Eredmény:  `6 passed`
+- Dátum: 2026. 11. 30. 17:24
+- Eredmény:  `9 passed`
 - Részletek (teszt esetenként):
 
 | Teszt | Eredmény | Megjegyzés |
@@ -38,7 +38,7 @@
 
 ### Feedback revoke teszt (`tests/e2e/test_feedback_revoke.py`)
 
-- Dátum: 2026. 11. 04.
+- Dátum: 2026. 11. 30. 17:24
 - Eredmény: `5 passed`
 - Előfeltétel: a `ratings.py` módosítás/törlés (PUT/DELETE) kiüríti a felhasználó tárolt ajánlásait (`_invalidate_recommendation_cache`).
 - Cél: egy korábban kedvelt film értékelésének visszavonása után az ajánlás a friss visszajelzésből számolódik, és ez új belépéskor is visszaolvasható.
@@ -56,7 +56,6 @@
 - Nincs elkülönített unit/integrációs `tests/` mappa; jelenleg az e2e tesztek védik a fő folyamatokat.
 - A webes ajánlás `random.sample`-t használ, ezért az e2e tesztek nem konkrét filmlistákat hasonlítanak össze, hanem megfigyelhető jeleket (`source`, nincs értékelt film a listában, azonos lista újra-olvasáskor).
 - A feedback revoke teszt pontszám-összehasonlítása csak akkor fut, ha a két ajánlás között van közös, `content_based` jelölésű elem.
-- A böngészős fő folyamat kézi végigjárása és a célcsoportbeli felhasználói kipróbálás még nem történt meg.
 
 ## Flaky / instabil tesztek
 

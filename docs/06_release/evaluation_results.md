@@ -35,7 +35,7 @@ Az RMSE/MAE csak az SVD-nél értelmezhető, mert csak ez ad értékelés-előre
 
 1. **A tartalomalapú módszer nyer.** A Content-based a népszerűségi alapvonalhoz képest nagyjából kétszeres Precision@10-et és NDCG@10-et ér el (0,0462 és 0,0220, illetve 0,0587 és 0,0262), a Recall@10 pedig 0,0414 a 0,0258-cal szemben. Ez az egyszerű népszerűségi listához képest mérhető többletet jelent a személyre szabásra.
 2. **Az SVD a legrosszabb rangsoroló, miközben az előrejelzése elfogadható.** RMSE = 0,8862 és MAE = 0,6851 mellett a top-10 rangsorolása a Popularity alatt van. Ez a jelenség a szakirodalomban ismert: az előrejelzési hibára optimalizált modell nem feltétlenül jó top-N feladatban (Cremonesi, Koren és Turrin, 2010).
-3. **A Hybrid a Popularity-nél jobb, de a Content-based-nél gyengébb.** Az SVD-komponens (α = 0,6) ezen az adaton rontja a tiszta tartalomalapú eredményt, nem kiegészíti. Vilmos szerint sem elvárás, hogy a hibrid mindenhol nyerjen.
+3. **A Hybrid a Popularity-nél jobb, de a Content-based-nél gyengébb.** Az SVD-komponens (α = 0,6) ezen az adaton rontja a tiszta tartalomalapú eredményt, nem kiegészíti.
 
 ### Lehetséges okok az SVD gyengeségére
 
