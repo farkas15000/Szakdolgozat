@@ -26,16 +26,17 @@
 
 ## Dokumentáció
 
-A teljes termékdokumentáció a [`docs/`](./docs) mappában található ([index](./docs/00_index.md)):
+A teljes termékdokumentáció a [`docs/`](./docs) mappában található:
 
-| Terület | Link                                                                             |
-|---|----------------------------------------------------------------------------------|
+| Terület                                   | Link                                                                             |
+|-------------------------------------------|----------------------------------------------------------------------------------|
 | Termék scope, MVP, elfogadási kritériumok | [docs/01_product/scope_contract.md](./docs/01_product/scope_contract.md)         |
-| Fő felhasználói folyamat (UX flow) | [docs/03_design/ux_flows.md](./docs/03_design/ux_flows.md)                       |
-| Teszt stratégia | [docs/04_quality/test_strategy.md](./docs/04_quality/test_strategy.md)           |
-| Teszt riport (legutolsó futás) | [docs/04_quality/test_report.md](./docs/04_quality/test_report.md)               |
-| Offline modell-kiértékelés útmutató | [EVALUATE_GUIDE.md](./EVALUATE_GUIDE.md)                                         |
-| Offline összehasonlítás | [docs/06_release/evaluation_results.md](./docs/06_release/evaluation_results.md) |
+| Fő felhasználói folyamat (UX flow)        | [docs/03_design/ux_flows.md](./docs/03_design/ux_flows.md)                       |
+| Teszt stratégia                           | [docs/04_quality/test_strategy.md](./docs/04_quality/test_strategy.md)           |
+| Teszt riport (legutolsó futás)            | [docs/04_quality/test_report.md](./docs/04_quality/test_report.md)               |
+| Offline modell-kiértékelés útmutató       | [EVALUATE_GUIDE.md](./EVALUATE_GUIDE.md)                                         |
+| Offline összehasonlítás                   | [docs/06_release/evaluation_results.md](./docs/06_release/evaluation_results.md) |
+| MI használat                              | [docs/07_AI_usage/MI_hasznalat.md](./docs/07_AI_usage/MI_hasznalat.md) |
 
 ---
 
