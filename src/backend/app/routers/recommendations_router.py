@@ -12,15 +12,24 @@ from __future__ import annotations
 import logging
 import uuid
 from datetime import datetime, timedelta, timezone
+import random
 
 from fastapi import APIRouter, Depends, Query, status
-from sqlalchemy import select
+from pydantic import BaseModel
+from sqlalchemy import select, delete, func
 from sqlalchemy.orm import Session
 
 from src.backend.app.core.database import get_db
 from src.backend.app.core.auth_dependencies import get_current_user
-from src.backend.app.models.models import Movie, Recommendation, User
-from src.backend.app.recommender.hybrid import EXPIRES_HOURS, recommender
+from src.backend.app.models.models import (
+    Genre, Movie, MovieGenre, Recommendation, User, Rating,
+)
+from src.backend.app.recommender.hybrid import (
+    EXPIRES_HOURS,
+    LIKED_THRESHOLD,
+    MIN_RATINGS_FOR_SVD,
+    recommender,
+)
 from src.backend.app.schemas.recommendations_schemas import (
     RecommendationResponse,
     RecommendationsListResponse,
@@ -60,33 +69,44 @@ async def get_recommendations(
             .limit(top_n)
         ).scalars().all()
 
-        if cached:
-            logger.info(
-                f"Cache hit: {len(cached)} ajánlás user {user_id[:8]}... számára."
-            )
-            return await _build_response(cached, db, source="precomputed")
+        if len(cached) == top_n:
+            # Ellenőrzés: van-e már értékelt film a cache-ben?
+            user_ratings = db.execute(
+                select(Rating.movie_id).where(Rating.user_id == user_id)
+            ).scalars().all()
+            rated_ids = set(user_ratings)
+
+            if not any(r.movie_id in rated_ids for r in cached):
+                logger.info(f"Cache hit: {len(cached)} ajánlás user {user_id[:8]}...")
+                return await _build_response(cached, db, source="precomputed")
+            else:
+                logger.info(f"Cache érvénytelen (értékelt film szerepel benne), újragenerálás...")
+                # folytatódik a real-time ág
 
     # --- 2. Real-time generálás ---
     logger.info(f"Real-time ajánlás generálás: user {user_id[:8]}...")
 
+    top_n_multi = 3
+
     try:
-        results = recommender.recommend(user_id=user_id, db=db, top_n=top_n)
+        results = recommender.recommend(user_id=user_id, db=db, top_n=top_n*top_n_multi)
     except Exception as e:
         logger.error(f"Ajánlás generálás sikertelen: {e}", exc_info=True)
         # Fallback: üres lista helyett a leggyakrabban értékelt filmek
-        results = _popularity_fallback(db, top_n)
+        results = _popularity_fallback(db, top_n*top_n_multi)
 
     if not results:
         return RecommendationsListResponse(items=[], source="none", total=0)
 
+    results = random.sample(results, top_n)
+    results = sorted(results, key=lambda r: r[1], reverse=True)
+
     expires_at = now + timedelta(hours=EXPIRES_HOURS)
 
     # Régi lejárt ajánlások törlése
-    from sqlalchemy import delete
     db.execute(
         delete(Recommendation).where(
             Recommendation.user_id == current_user.id,
-            Recommendation.expires_at <= now,
         )
     )
 
@@ -111,6 +131,62 @@ async def get_recommendations(
         db.refresh(r)
 
     return await _build_response(new_recs, db, source="realtime")
+
+
+# ---------------------------------------------------------------------------
+# GET /recommendations/profile
+# Ízlésprofil és aktív ajánlómód – a frontend információs sávjához
+# ---------------------------------------------------------------------------
+
+class ProfileGenre(BaseModel):
+    name: str
+    count: int  # ennyi kedvelt film tartozik ebbe a műfajba
+
+
+class TasteProfileResponse(BaseModel):
+    rated_count: int
+    liked_count: int
+    mode: str  # cold_start | content_based | hybrid | svd
+    min_ratings_for_svd: int
+    known_by_svd: bool
+    top_genres: list[ProfileGenre]
+
+
+@router.get("/profile", response_model=TasteProfileResponse)
+def get_taste_profile(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+    top_genres: int = Query(default=3, ge=1, le=10),
+) -> TasteProfileResponse:
+    ratings = db.execute(
+        select(Rating.rating).where(Rating.user_id == current_user.id)
+    ).scalars().all()
+    rated_count = len(ratings)
+    liked_count = sum(1 for r in ratings if r >= LIKED_THRESHOLD)
+
+    genre_rows = db.execute(
+        select(Genre.name, func.count().label("cnt"))
+        .select_from(Rating)
+        .join(MovieGenre, MovieGenre.movie_id == Rating.movie_id)
+        .join(Genre, Genre.genre_id == MovieGenre.genre_id)
+        .where(
+            Rating.user_id == current_user.id,
+            Rating.rating >= LIKED_THRESHOLD,
+        )
+        .group_by(Genre.name)
+        .order_by(func.count().desc(), Genre.name)
+        .limit(top_genres)
+    ).all()
+
+    user_id = str(current_user.id)
+    return TasteProfileResponse(
+        rated_count=rated_count,
+        liked_count=liked_count,
+        mode=recommender.active_mode(user_id, rated_count, liked_count),
+        min_ratings_for_svd=MIN_RATINGS_FOR_SVD,
+        known_by_svd=recommender.knows_user(user_id),
+        top_genres=[ProfileGenre(name=n, count=c) for n, c in genre_rows],
+    )
 
 
 # ---------------------------------------------------------------------------
