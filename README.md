@@ -19,7 +19,7 @@
 |-----------|----------------------|
 | Frontend  | Vue.js 3             |
 | Backend   | Python 3.11, FastAPI |
-| Adatbázis | PostgreSQL 15        |
+| Adatbázis | PostgreSQL 16        |
 | Infra     | Docker, Docker Compose |
 
 ---

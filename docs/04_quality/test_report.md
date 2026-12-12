@@ -1,7 +1,5 @@
 # Test Report
 
-> Ezt a dokumentumot a tényleges futtatás után töltsd ki (a `[ KITÖLTENDŐ ]` jelölt helyeken). Ne hagyd üresen a leadásban.
-
 ## Környezet
 
 - OS: Windows 11
